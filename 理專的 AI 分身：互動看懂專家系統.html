@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>理專的 AI 分身：互動看懂專家系統</title>
+<meta name="claude:search" content="用銀行理財專員舉例的繁體中文互動網頁，介紹 AI 專家系統。可回答問題試玩規則推理模擬器，查看原理、優缺點與風險，並做小測驗。所有投資規則僅為教學示意。">
+<style>
+:root{box-sizing:border-box;--bg:#f3f6f5;--card:#fff;--ink:#14302c;--mute:#55706b;--line:#c9d8d4;--acc:#0f6b5c;--on:#fff;--warn:#9a4d00;color-scheme:light;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1c1a;--card:#172926;--ink:#e6f0ed;--mute:#9db7b1;--line:#2e4742;--acc:#5ecbb5;--on:#0b201c;--warn:#ffb866;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1c1a;--card:#172926;--ink:#e6f0ed;--mute:#9db7b1;--line:#2e4742;--acc:#5ecbb5;--on:#0b201c;--warn:#ffb866;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Noto Sans TC",system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:24px 18px}h1{font-size:1.8rem;line-height:1.35}h2{margin-top:2.2em;font-size:1.3rem}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:700}
+button,label.o{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 12px;margin:4px 4px 0 0;cursor:pointer;display:inline-block}
+button[aria-pressed=true],label.o:has(:checked){background:var(--acc);color:var(--on);border-color:var(--acc)}
+:focus-visible{outline:3px solid var(--warn)}
+#out{border-left:5px solid var(--acc);margin-top:12px}.w{color:var(--warn);font-weight:700}
+details{border-bottom:1px solid var(--line);padding:8px 0}summary{cursor:pointer;font-weight:700}small{color:var(--mute)}
+</style></head><body><main>
+<h1>理專的 AI 分身？親手試一次專家系統</h1>
+<p>專家系統把專家的知識寫成「如果…就…」的規則，讓電腦照著推理。回答下面的問題，看它怎麼得出建議。</p>
+
+<h2>規則推理模擬器</h2>
+<div class="box" id="sim">
+<fieldset><legend>這筆錢多久後會用到？</legend>
+<label class="o"><input type="radio" name="t" value="1" checked> 1 年內</label><label class="o"><input type="radio" name="t" value="2"> 1 到 5 年</label><label class="o"><input type="radio" name="t" value="3"> 5 年以上</label></fieldset>
+<fieldset><legend>你能接受多少帳面虧損？</legend>
+<label class="o"><input type="radio" name="l" value="1" checked> 不能虧</label><label class="o"><input type="radio" name="l" value="2"> 約 10%</label><label class="o"><input type="radio" name="l" value="3"> 約 30%</label></fieldset>
+<label class="o"><input type="checkbox" id="dad"> 這筆錢可能要付爸爸的醫藥費</label>
+<label class="o"><input type="checkbox" id="new"> 把「醫藥費規則」加進知識庫</label>
+</div>
+<div class="box" id="out" aria-live="polite"></div>
+
+<h2>系統裡有什麼？</h2>
+<details><summary>知識庫</summary>存放商品特性、法規與判斷規則，像理專腦中的專業知識。</details>
+<details><summary>推理引擎</summary>拿客戶資料比對規則、推出結論，像理專的思考過程。</details>
+<details><summary>使用者介面</summary>提問並顯示建議，像面談。</details>
+<details><summary>解釋功能</summary>說明用了哪些規則，讓人能檢查與稽核。</details>
+
+<h2>優點、缺點與風險</h2>
+<div id="tabs"><button aria-pressed="true">優點</button><button aria-pressed="false">缺點</button><button aria-pressed="false">風險</button></div>
+<div class="box" id="tab" aria-live="polite"></div>
+
+<h2>小測驗</h2>
+<div class="box"><p>問卷被「引導填寫」成積極型，專家系統會怎樣？</p>
+<button data-a="0">自動發現客戶說謊</button><button data-a="1">根據錯誤資料給出錯誤建議</button><button data-a="0">拒絕運作</button>
+<p id="ans" aria-live="polite"></p></div>
+
+<h2>和生成式 AI 的差別</h2>
+<p>專家系統照人寫的規則走，較容易解釋但缺乏彈性。生成式 AI 從大量資料學習，對話自然，但可能一本正經地答錯。重要決定仍要由人覆核。</p>
+<p><small>本頁規則為教學虛構，不是投資建議。台灣《金融消費者保護法》要求金融服務業確認適合度並說明風險，使用系統不能免除這些責任。</small></p>
+</main>
+<script>
+const $=s=>document.querySelector(s),v=n=>+$(`[name=${n}]:checked`).value;
+function run(){
+const t=v('t'),l=v('l'),dad=$('#dad').checked,nw=$('#new').checked;
+let lv=Math.min(t,l);const used=[];
+used.push(['','規則 1（期限）：1 年內要用限低風險；1 到 5 年最高中風險；5 年以上可到高風險。','規則 2（虧損）：不能虧限低風險；約 10% 最高中風險；約 30% 可到高風險。','規則 3（適合度）：兩者取較保守者，不推薦超過此等級的商品。'].slice(1).join('</li><li>'));
+if(dad&&nw){lv=1;used.push('新規則：可能支付醫藥費，一律保留流動性。')}
+const r=['低風險：可考慮定存等保守工具','中風險：可考慮股債平衡配置','高風險：可評估股票型基金'][lv-1];
+$('#out').innerHTML=`<strong>建議 ${r}</strong><p>用到的規則</p><ul><li>${used.join('</li><li>')}</li></ul>`+(dad&&!nw?'<p class="w">注意：知識庫沒有醫藥費規則，系統完全忽略了這件事。這就是它缺乏常識的地方。</p>':'');
+}
+$('#sim').onchange=run;run();
+const T=['判斷標準一致，能保存資深理專的經驗，建議有跡可循。','只懂寫過的情況，看不出客戶的猶豫；市場與法規改變時要人工更新。','規則偏向高手續費商品會被大量複製；理專可能過度依賴；責任歸屬不清；財務個資可能外洩。'];
+const B=[...document.querySelectorAll('#tabs button')];
+B.forEach((b,i)=>b.onclick=()=>{B.forEach(x=>x.setAttribute('aria-pressed',x===b));$('#tab').textContent=T[i]});
+$('#tab').textContent=T[0];
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>$('#ans').textContent=b.dataset.a==1?'答對了！輸入錯誤，輸出也會錯。':'再想想：系統只會依照收到的資料推理。');
+</script></body></html>
